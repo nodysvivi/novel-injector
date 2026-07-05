@@ -1,0 +1,1471 @@
+<div class="ni-app" id="ni-app">
+  <div class="ni-scroll" id="ni-scroll">
+
+    <!-- ========== PAGE: PROCESS ========== -->
+    <div class="ni-page on" id="ni-pg-process">
+
+      <!-- Upload Card -->
+      <div class="ni-card">
+        <div class="ni-ctitle"><span class="ni-ctitle-label"><i class="ti ti-file-text"></i>Tải lên tiểu thuyết</span></div>
+        <div class="ni-upload-panel">
+          <div class="ni-upload-zone" id="ni-uz">
+            <i class="ti ti-file-upload ni-uz-ico"></i>
+            <div class="ni-u-main" id="ni-u-label">Nhấp để tải lên .txt Tệp</div>
+            <div class="ni-u-hint" id="ni-u-hint">Chỉ hỗ trợ .txt，Sẽ tự động phân đoạn theo kích thước đã cài đặt</div>
+          </div>
+          <div class="ni-u-ok" id="ni-u-ok"><i class="ti ti-circle-check"></i><span id="ni-u-fname"></span></div>
+          <input type="file" id="ni-fi" style="display:none" accept=".txt">
+          <div id="ni-chunk-info" style="display:none">
+            <div class="ni-stat-row">
+              <div class="ni-stat-card"><div class="ni-stat-lbl">Kích thước tệp</div><div class="ni-stat-val" id="ni-st-size">—</div></div>
+              <div class="ni-stat-card"><div class="ni-stat-lbl">Kích thước phân đoạn</div><div class="ni-stat-val ni-stat-kb-wrap"><input type="number" class="ni-kb-inp ni-kb-inp-stat" id="ni-chunk-kb" value="100" min="10" max="1000"><span class="ni-stat-kb-unit">KB</span></div></div>
+              <div class="ni-stat-card"><div class="ni-stat-lbl">Tổng số phân đoạn</div><div class="ni-stat-val" id="ni-st-chunks">—</div></div>
+            </div>
+            <div class="ni-chunk-list" id="ni-chunk-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Card -->
+      <div class="ni-card" id="ni-cp-card">
+        <div class="ni-ctitle">
+          <span class="ni-ctitle-label"><i class="ti ti-scissors"></i>Dọn dẹp và nén</span>
+          <div class="ni-ctitle-prog" id="ni-cp-title-prog" style="display:none">
+            <span class="ni-title-note" id="ni-cp-title-note"></span>
+            <div class="ni-ctitle-prog-track">
+              <div class="ni-ctitle-prog-bar" id="ni-cp-title-bar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ni-tool-row">
+          <button class="ni-icon-btn" id="ni-clean-cfg-btn" title="API Cài đặt"><i class="ti ti-settings"></i></button>
+          <button class="ni-icon-btn" id="ni-prompt-btn" title="Chỉnh sửa prompt"><i class="ti ti-code"></i></button>
+          <!-- Trạng thái tĩnh: Bắt đầu/Nút tiếp tục chạy -->
+          <button class="ni-btn ni-btn-p ni-btn-inline" id="ni-btn-clean" disabled>
+            <i class="ti ti-player-play"></i>Bắt đầu dọn dẹp tự động
+          </button>
+          <button class="ni-btn ni-btn-ghost ni-btn-inline" id="ni-btn-retry" style="display:none">
+            <i class="ti ti-player-play"></i>Tiếp tục chạy dọn dẹp
+          </button>
+          <!-- Trạng thái chạy: Bỏ qua + Tạm dừng (thay thế vị trí nút lớn trong khi dọn dẹp) -->
+          <button class="ni-ctrl-btn ni-ctrl-skip ni-btn-inline" id="ni-btn-skip" style="display:none">
+            <i class="ti ti-player-skip-forward"></i>Bỏ qua đoạn này
+          </button>
+          <button class="ni-ctrl-btn ni-ctrl-pause ni-btn-inline" id="ni-btn-pause" style="display:none">
+            <i class="ti ti-player-pause"></i>Tạm dừng
+          </button>
+        </div>
+        <div class="ni-api-panel" id="ni-clean-api">
+          <div class="ni-stream-timeout-row">
+            <label class="ni-timeout-label" title="Số lượng tối đa gửi mỗi phút API Số lần yêu cầu, tự động xếp hàng chờ khi vượt quá">
+              <i class="ti ti-traffic-lights"></i>Giới hạn mỗi phút
+              <input type="text" id="ni-rate-limit" class="ni-kb-inp" value="3" style="width:10px" inputmode="numeric" pattern="[0-9]*">
+              <span>lần yêu cầu</span>
+            </label>
+            <label class="ni-timeout-label" title="Dọn dẹp gửi đồng thời API Số lượng yêu cầu;1 biểu thị nối tiếp,0 cũng xử lý theo kiểu nối tiếp">
+              <i class="ti ti-arrows-split"></i>Đồng thời
+              <input type="text" id="ni-api-concurrency" class="ni-kb-inp" value="1" style="width:10px" inputmode="numeric" pattern="[0-9]*">
+            </label>
+            <label class="ni-timeout-label" title="Yêu cầu đơn đoạn không phản hồi vượt quá thời gian cài đặt sẽ tự động hủy bỏ, thử lại tối đa 3 lần">
+              <i class="ti ti-clock-bolt"></i>Không phản hồi vượt quá
+              <input type="text" id="ni-api-timeout" class="ni-kb-inp" value="15" style="width:14px" inputmode="numeric" pattern="[0-9]*">
+              <span>phút tự động thử lại</span>
+            </label>
+          </div>
+          <div class="ni-field">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <label>API Điểm cuối</label>
+              <span id="ni-stream-btn" title="Sau khi bật sẽ dùng dạng luồng (SSE）để nhận phản hồi" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;user-select:none;color:var(--color-text-secondary)">
+                <input type="checkbox" id="ni-clean-stream" style="display:none">
+                <span id="ni-stream-pill" style="display:inline-block;font-size:11px;font-weight:700;transition:color .2s;color:var(--ni-primary,#A0445E)">Tắt</span>
+                Đầu ra dạng luồng
+              </span>
+            </div>
+            <input type="text" id="ni-clean-url" placeholder="https://api.openai.com/v1/chat/completions">
+          </div>
+          <div class="ni-field">
+            <label>API Key</label>
+            <input type="password" id="ni-clean-key" placeholder="sk-…">
+          </div>
+          <div class="ni-field ni-model-row" style="margin-bottom:0">
+            <label>Mô hình</label>
+            <div class="ni-model-field-wrap">
+              <div class="ni-model-input-wrap">
+                <input type="text" id="ni-clean-model" value="gpt-4o">
+                <select id="ni-clean-model-select" class="ni-model-select" style="display:none"></select>
+              </div>
+              <button class="ni-icon-btn ni-model-refresh-btn" id="ni-clean-fetch-models" title="Lấy danh sách mô hình"><i class="ti ti-refresh"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="ni-prompt-box" id="ni-pb">
+          <div class="ni-pt-wrap">
+            <textarea id="ni-pt-content" class="ni-pt-textarea" rows="7" spellcheck="false"></textarea>
+            <button class="ni-pt-reset" id="ni-pt-reset" title="Khôi phục prompt mặc định"><i class="ti ti-rotate"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Style Card -->
+      <div class="ni-card" id="ni-style-card">
+        <div class="ni-ctitle">
+          <span class="ni-ctitle-label"><i class="ti ti-writing"></i>Văn phong</span>
+          <div class="ni-ctitle-prog" id="ni-style-title-prog" style="display:none">
+            <span class="ni-title-note" id="ni-style-title-note"></span>
+            <div class="ni-ctitle-prog-track">
+              <div class="ni-ctitle-prog-bar" id="ni-style-title-bar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ni-tool-row">
+          <button class="ni-icon-btn" id="ni-style-cfg-btn" title="Cài đặt văn phong"><i class="ti ti-settings"></i></button>
+          <button class="ni-icon-btn" id="ni-style-prompt-btn" title="Chỉnh sửa prompt"><i class="ti ti-code"></i></button>
+          <button class="ni-btn ni-btn-p ni-btn-inline" id="ni-btn-style">
+            <i class="ti ti-sparkles"></i>Tạo văn phong
+          </button>
+        </div>
+
+        <!-- Bảng cài đặt -->
+        <div class="ni-api-panel" id="ni-style-cfg-panel">
+          <!-- Chuyển đổi chế độ -->
+          <div class="ni-field" style="margin-bottom:10px;">
+            <label>Nguồn lấy mẫu</label>
+            <select id="ni-style-mode">
+              <option value="sample">Lấy mẫu từ nguyên tác</option>
+              <option value="manual">Dán văn bản mẫu</option>
+            </select>
+          </div>
+
+          <!-- Cấu hình chế độ lấy mẫu -->
+          <div id="ni-style-sample-cfg">
+            <div class="ni-tool-row" style="margin-bottom:8px;">
+              <span class="ni-tool-label">Số chữ lấy mẫu</span>
+              <input type="number" id="ni-style-sample-len" class="ni-kb-inp" value="1000" min="200" max="5000" style="width:64px;">
+              <span class="ni-tool-unit">Chữ</span>
+            </div>
+            <div class="ni-field" style="margin-bottom:0;">
+              <label>Đoạn lấy mẫu</label>
+              <select id="ni-style-chunk-sel">
+                <option value="0">Thứ 1 Đoạn</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Hộp nhập chế độ văn bản mẫu -->
+          <div id="ni-style-manual-cfg" style="display:none;">
+            <div class="ni-field" style="margin-bottom:0;">
+              <label>Dán văn bản mẫu</label>
+              <textarea id="ni-style-manual-text" rows="5" style="width:100%;padding:6px 8px;font-size:12px;line-height:1.6;border:.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary);resize:vertical;font-family:inherit;" placeholder="Dán đoạn văn bản gốc thể hiện rõ nhất văn phong mục tiêu, đề xuất 500 chữ trở lên…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hộp chỉnh sửa prompt -->
+        <div class="ni-prompt-box" id="ni-style-pb">
+          <div class="ni-pt-wrap">
+            <textarea id="ni-style-pt-content" class="ni-pt-textarea" rows="7" spellcheck="false"></textarea>
+            <button class="ni-pt-reset" id="ni-style-pt-reset" title="Khôi phục prompt mặc định"><i class="ti ti-rotate"></i></button>
+          </div>
+        </div>
+
+        <!-- Khu vực kết quả (hiển thị sau khi tạo, có thể thu gọn) -->
+        <div id="ni-style-result-wrap" style="display:none;margin-top:10px;">
+          <div id="ni-style-result-toggle" class="ni-ctitle-toggle" style="font-size:11px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;font-weight:500;margin-bottom:6px;width:100%;" title="Thu gọn/Mở rộng">
+            <span>Hướng dẫn thực thi văn phong</span>
+            <i class="ti ti-chevron-down" style="font-size:12px;"></i>
+          </div>
+          <div id="ni-style-result-body" style="display:none;">
+            <textarea id="ni-style-result" rows="8" style="width:100%;padding:8px 10px;font-size:12px;line-height:1.65;border:.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical;font-family:inherit;" placeholder="Hiển thị ở đây sau khi tạo, có thể chỉnh sửa trực tiếp…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vectorize Card -->
+      <div class="ni-card" id="ni-vp-card">
+        <div class="ni-ctitle">
+          <span class="ni-ctitle-label"><i class="ti ti-vector"></i>Vector hóa</span>
+          <span class="ni-vec-hint-inline"><i class="ti ti-info-circle"></i>Mỗi giai đoạn được lập chỉ mục độc lập, công tắc trang giai đoạn kiểm soát việc truy xuất.</span>
+          <div class="ni-ctitle-prog" id="ni-vp-title-prog" style="display:none">
+            <span class="ni-title-note" id="ni-vp-title-note"></span>
+            <div class="ni-ctitle-prog-track">
+              <div class="ni-ctitle-prog-bar" id="ni-vp-title-bar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ni-tool-row">
+          <button class="ni-icon-btn" id="ni-vec-cfg-btn" title="API Cài đặt"><i class="ti ti-settings"></i></button>
+          <button class="ni-icon-btn" id="ni-vec-stage-btn" title="Chọn giai đoạn"><i class="ti ti-list-check"></i></button>
+          <button class="ni-btn ni-btn-p ni-btn-inline" id="ni-btn-vec">
+            <i class="ti ti-vector"></i>Bắt đầu vector hóa
+          </button>
+          <button class="ni-ctrl-btn ni-ctrl-fill ni-btn-inline" id="ni-btn-vec-fill" style="display:none">
+            <i class="ti ti-puzzle"></i>Bổ sung phần thiếu
+          </button>
+        </div>
+        <div class="ni-api-panel" id="ni-vec-stage-panel">
+          <div style="display:flex;gap:6px;margin-bottom:8px">
+            <button class="ni-char-edit-btn" id="ni-vsp-all">Chọn tất cả</button>
+            <button class="ni-char-edit-btn" id="ni-vsp-none">Bỏ chọn tất cả</button>
+            <button class="ni-char-edit-btn" id="ni-vsp-pending">Chỉ chưa vector hóa</button>
+            <button class="ni-char-edit-btn" id="ni-vsp-debug" title="XemIndexedDB Dữ liệu thực tế">🔍Chẩn đoán</button>
+          </div>
+          <div id="ni-vec-stage-selector" class="ni-vec-stage-selector" style="max-height:240px;overflow-y:auto"></div>
+        </div>
+        <div class="ni-api-panel" id="ni-vec-api">
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <div class="ni-field" style="margin-bottom:0;flex:1">
+              <label>Nội dung tin nhắn được trích xuất khi truy xuất <i class="ti ti-info-circle" style="font-size:11px;opacity:.5" title="Sau khi điền tên thẻ, chỉ trích xuất văn bản bên trong thẻ đó để truy xuất, tất cả các khối khớp sẽ được ghép lại với nhau.&#10;Để trống sẽ gửi tin nhắn hoàn chỉnh.&#10;Nếu một tin nhắn không chứa thẻ này, tự động lùi về tin nhắn hoàn chỉnh."></i></label>
+              <input type="text" id="ni-vec-msg-tag" placeholder="Ví dụ:content → Trích xuất &lt;content&gt;...&lt;/content&gt; văn bản bên trong, để trống=Tin nhắn hoàn chỉnh" style="width:100%">
+            </div>
+            <div class="ni-field" style="margin-bottom:0">
+              <label title="Lấy bao nhiêu cuộc trò chuyện trước đó khi truy xuất để khớp ngữ nghĩa.&#10;&#10;Đề xuất:&#10;· Tin nhắn hoàn chỉnh (không có thẻ):3 dòng&#10;· Thẻ tóm tắt (ví dụ summary）：10~20 dòng&#10;· Thẻ văn bản chính (ví dụ content）：3~5 dòng">Lấy vài cuộc trò chuyện gần đây</label>
+              <input type="number" id="ni-vec-msg-count" value="3" min="1" max="30" style="width:70px">
+            </div>
+          </div>
+          <div class="ni-stream-timeout-row">
+            <label class="ni-timeout-label" title="Số lượng tối đa gửi mỗi phút khi vector hóa API Số lần yêu cầu, tự động xếp hàng chờ khi vượt quá">
+              <i class="ti ti-traffic-lights"></i>Giới hạn mỗi phút
+              <input type="text" id="ni-vec-rate-limit" class="ni-kb-inp" value="3" style="width:10px" inputmode="numeric" pattern="[0-9]*">
+              <span>lần yêu cầu</span>
+            </label>
+            <label class="ni-timeout-label" title="Vector gửi đồng thời API Số lượng yêu cầu;1 biểu thị nối tiếp,0 cũng xử lý theo kiểu nối tiếp">
+              <i class="ti ti-arrows-split"></i>Đồng thời
+              <input type="text" id="ni-vec-concurrency" class="ni-kb-inp" value="1" style="width:10px" inputmode="numeric" pattern="[0-9]*">
+            </label>
+          </div>
+          <div class="ni-field">
+            <label>API Điểm cuối</label>
+            <input type="text" id="ni-vec-url" placeholder="https://api.openai.com/v1">
+          </div>
+          <div class="ni-field">
+            <label>Embedding API Key</label>
+            <input type="password" id="ni-vec-key" placeholder="sk-…">
+          </div>
+          <div class="ni-field ni-model-row" style="margin-bottom:0">
+            <label>Mô hình</label>
+            <div class="ni-model-field-wrap">
+              <div class="ni-model-input-wrap">
+                <input type="text" id="ni-vec-model" value="text-embedding-3-large">
+                <select id="ni-vec-model-select" class="ni-model-select" style="display:none"></select>
+              </div>
+              <button class="ni-icon-btn ni-model-refresh-btn" id="ni-vec-fetch-models" title="Lấy danh sách mô hình"><i class="ti ti-refresh"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Injection Settings Card (accordion UI) -->
+      <div class="ni-card ni-inj-card">
+        <div class="ni-ctitle ni-ctitle-toggle" id="ni-inj-toggle">
+          <span class="ni-ctitle-label"><i class="ti ti-settings"></i>Cài đặt chèn</span>
+        </div>
+        <div id="ni-inj-body" style="display:none">
+
+          <!-- Accordion: Prompt toàn cục -->
+          <div class="ni-inj-acc-header" data-ni-acc="global">
+            <div class="ni-inj-acc-left">
+              <i class="ti ti-code"></i><span>Prompt toàn cục</span><i class="ti ti-chevron-down ni-inj-acc-chevron"></i>
+            </div>
+          </div>
+          <div class="ni-inj-panel" id="ni-inj-panel-global">
+            <div class="ni-inj-subtitle">Prompt phần đầu</div>
+            <div class="ni-inj-row">
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vị trí chèn</label>
+                <select id="ni-global-head-inj-pos">
+                  <option value="2" selected>Trước prompt chính</option>
+                  <option value="0">Sau prompt chính</option>
+                  <option value="1">Trong trò chuyện</option>
+                </select>
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Độ sâu chèn</label>
+                <input type="number" id="ni-global-head-inj-depth" value="0" min="0" max="9999">
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vai trò tin nhắn</label>
+                <select id="ni-global-head-inj-role">
+                  <option value="0" selected>Hệ thống</option>
+                  <option value="1">Người dùng</option>
+                  <option value="2">Trợ lý</option>
+                </select>
+              </div>
+            </div>
+            <div class="ni-inj-subtitle">Prompt phần đuôi</div>
+            <div class="ni-inj-row">
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vị trí chèn</label>
+                <select id="ni-global-tail-inj-pos">
+                  <option value="2">Trước prompt chính</option>
+                  <option value="0">Sau prompt chính</option>
+                  <option value="1" selected>Trong trò chuyện</option>
+                </select>
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Độ sâu chèn</label>
+                <input type="number" id="ni-global-tail-inj-depth" value="0" min="0" max="9999">
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vai trò tin nhắn</label>
+                <select id="ni-global-tail-inj-role">
+                  <option value="0" selected>Hệ thống</option>
+                  <option value="1">Người dùng</option>
+                  <option value="2">Trợ lý</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accordion: Thiết lập nhân vật -->
+          <div class="ni-inj-acc-header" data-ni-acc="char">
+            <div class="ni-inj-acc-left">
+              <i class="ti ti-user"></i><span>Thiết lập nhân vật</span><i class="ti ti-chevron-down ni-inj-acc-chevron"></i>
+            </div>
+          </div>
+          <div class="ni-inj-panel" id="ni-inj-panel-char">
+            <div class="ni-inj-row">
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vị trí chèn</label>
+                <select id="ni-char-inj-pos">
+                  <option value="2" selected>Trước prompt chính</option>
+                  <option value="0">Sau prompt chính</option>
+                  <option value="1">Trong trò chuyện</option>
+                </select>
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Độ sâu chèn</label>
+                <input type="number" id="ni-char-inj-depth" value="4" min="0" max="9999">
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vai trò tin nhắn</label>
+                <select id="ni-char-inj-role">
+                  <option value="0" selected>Hệ thống</option>
+                  <option value="1">Người dùng</option>
+                  <option value="2">Trợ lý</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accordion: Cốt truyện giai đoạn -->
+          <div class="ni-inj-acc-header" data-ni-acc="plot">
+            <div class="ni-inj-acc-left">
+              <i class="ti ti-timeline"></i><span>Cốt truyện giai đoạn (Chưa vector hóa)</span><i class="ti ti-chevron-down ni-inj-acc-chevron"></i>
+            </div>
+          </div>
+          <div class="ni-inj-panel" id="ni-inj-panel-plot">
+            <div class="ni-inj-row">
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vị trí chèn</label>
+                <select id="ni-plot-inj-pos">
+                  <option value="2">Trước prompt chính</option>
+                  <option value="0">Sau prompt chính</option>
+                  <option value="1" selected>Trong trò chuyện</option>
+                </select>
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Độ sâu chèn</label>
+                <input type="number" id="ni-plot-inj-depth" value="4" min="0" max="9999">
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vai trò tin nhắn</label>
+                <select id="ni-plot-inj-role">
+                  <option value="0" selected>Hệ thống</option>
+                  <option value="1">Người dùng</option>
+                  <option value="2">Trợ lý</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accordion: Chèn độ lệch -->
+          <div class="ni-inj-acc-header" data-ni-acc="dev">
+            <div class="ni-inj-acc-left">
+              <i class="ti ti-ruler-measure"></i><span>Chèn độ lệch</span><i class="ti ti-chevron-down ni-inj-acc-chevron"></i>
+            </div>
+          </div>
+          <div class="ni-inj-panel" id="ni-inj-panel-dev">
+            <div class="ni-inj-row">
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vị trí chèn</label>
+                <select id="ni-dev-inj-pos">
+                  <option value="2" selected>Trước prompt chính</option>
+                  <option value="0">Sau prompt chính</option>
+                  <option value="1">Trong trò chuyện</option>
+                </select>
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Độ sâu chèn</label>
+                <input type="number" id="ni-dev-inj-depth" value="0" min="0" max="9999">
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vai trò tin nhắn</label>
+                <select id="ni-dev-inj-role">
+                  <option value="0" selected>Hệ thống</option>
+                  <option value="1">Người dùng</option>
+                  <option value="2">Trợ lý</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accordion: Khối vector -->
+          <div class="ni-inj-acc-header" data-ni-acc="vec">
+            <div class="ni-inj-acc-left">
+              <i class="ti ti-vector"></i><span>Khối vector</span><i class="ti ti-chevron-down ni-inj-acc-chevron"></i>
+            </div>
+          </div>
+          <div class="ni-inj-panel" id="ni-inj-panel-vec">
+            <div class="ni-inj-row">
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vị trí chèn</label>
+                <select id="ni-vec-inj-pos">
+                  <option value="2">Trước prompt chính</option>
+                  <option value="0">Sau prompt chính</option>
+                  <option value="1" selected>Trong trò chuyện</option>
+                </select>
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Độ sâu chèn</label>
+                <input type="number" id="ni-inj-depth" value="4" min="0" max="9999">
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vai trò tin nhắn</label>
+                <select id="ni-vec-inj-role">
+                  <option value="0" selected>Hệ thống</option>
+                  <option value="1">Người dùng</option>
+                  <option value="2">Trợ lý</option>
+                </select>
+              </div>
+            </div>
+            <div class="ni-inj-row" style="margin-top:8px">
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Số đoạn truy xuất tối đa</label>
+                <input type="number" id="ni-recall-topk" value="3" min="1" max="20">
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Ngưỡng độ tương đồng vector</label>
+                <input type="number" id="ni-recall-thresh" value="0.5" min="0" max="1" step="0.05">
+              </div>
+              <div></div>
+            </div>
+          </div>
+
+          <!-- Accordion: Thiết lập thế giới -->
+          <div class="ni-inj-acc-header" data-ni-acc="world">
+            <div class="ni-inj-acc-left">
+              <i class="ti ti-world"></i><span>Thiết lập thế giới</span><i class="ti ti-chevron-down ni-inj-acc-chevron"></i>
+            </div>
+          </div>
+          <div class="ni-inj-panel" id="ni-inj-panel-world">
+            <div class="ni-inj-row">
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vị trí chèn</label>
+                <select id="ni-world-inj-pos">
+                  <option value="2" selected>Trước prompt chính</option>
+                  <option value="0">Sau prompt chính</option>
+                  <option value="1">Trong trò chuyện</option>
+                </select>
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Độ sâu chèn</label>
+                <input type="number" id="ni-world-inj-depth" value="4" min="0" max="9999">
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vai trò tin nhắn</label>
+                <select id="ni-world-inj-role">
+                  <option value="0" selected>Hệ thống</option>
+                  <option value="1">Người dùng</option>
+                  <option value="2">Trợ lý</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accordion: Văn phong -->
+          <div class="ni-inj-acc-header" data-ni-acc="style">
+            <div class="ni-inj-acc-left">
+              <i class="ti ti-writing"></i><span>Văn phong</span><i class="ti ti-chevron-down ni-inj-acc-chevron"></i>
+            </div>
+          </div>
+          <div class="ni-inj-panel" id="ni-inj-panel-style">
+            <div class="ni-inj-row">
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vị trí chèn</label>
+                <select id="ni-style-inj-pos2">
+                  <option value="2" selected>Trước prompt chính</option>
+                  <option value="0">Sau prompt chính</option>
+                  <option value="1">Trong trò chuyện</option>
+                </select>
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Độ sâu chèn</label>
+                <input type="number" id="ni-style-inj-depth2" value="4" min="0" max="9999">
+              </div>
+              <div class="ni-field" style="margin-bottom:0">
+                <label>Vai trò tin nhắn</label>
+                <select id="ni-style-inj-role2">
+                  <option value="0" selected>Hệ thống</option>
+                  <option value="1">Người dùng</option>
+                  <option value="2">Trợ lý</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========== PAGE: PLOT ========== -->
+    <div class="ni-page" id="ni-pg-plot">
+
+      <!-- Deviation Analysis Card -->
+      <div class="ni-card">
+        <div class="ni-ctitle">
+          <span class="ni-ctitle-label"><i class="ti ti-ruler-measure"></i>Phân tích độ lệch văn bản trước</span>
+          <button class="ni-icon-btn" id="ni-dev-cfg-btn" title="Cài đặt phân tích độ lệch"><i class="ti ti-settings"></i></button>
+          <button class="ni-icon-btn" id="ni-dev-prompt-btn" title="Chỉnh sửa prompt"><i class="ti ti-code"></i></button>
+        </div>
+        <p class="ni-desc">So sánh đoạn chat hiện tại với nội dung tham khảo gốc của giai đoạn đang kích hoạt, phân tích độ lệch của tuyến truyện chính, hành vi nhân vật, địa điểm, tuyến truyện phụ.</p>
+        <div id="ni-dev-cfg-panel" hidden>
+          <div class="ni-dev-auto-line">
+            <label class="ni-dev-setting-label" for="ni-dev-auto-enabled">
+              <i class="ti ti-refresh"></i>
+              <span>Tự động cập nhật</span>
+            </label>
+            <label class="ni-dev-auto-row ni-dev-auto-inline" for="ni-dev-auto-every">
+              <span>Khoảng cách</span>
+              <input type="text" id="ni-dev-auto-every" class="ni-kb-inp" value="10" inputmode="numeric" pattern="[0-9]*">
+              <em>Lớp</em>
+            </label>
+            <label class="ni-toggle-wrap ni-dev-auto-check" for="ni-dev-auto-enabled">
+              <input type="checkbox" id="ni-dev-auto-enabled">
+              <span class="ni-cfg-chk"><i class="ti ti-check"></i></span>
+            </label>
+          </div>
+          <label class="ni-dev-cfg-row" for="ni-dev-manual-msg-count">
+            <span class="ni-dev-setting-label"><i class="ti ti-list-details"></i><span>Đọc cập nhật thủ công</span></span>
+            <input type="text" id="ni-dev-manual-msg-count" class="ni-kb-inp" value="10" inputmode="numeric" pattern="[0-9]*">
+            <em>Lớp</em>
+          </label>
+        </div>
+        <div class="ni-prompt-box" id="ni-dev-pb">
+          <div class="ni-pt-wrap">
+            <textarea id="ni-dev-pt-content" class="ni-pt-textarea" rows="7" spellcheck="false"></textarea>
+            <button class="ni-pt-reset" id="ni-dev-pt-reset" title="Khôi phục prompt mặc định"><i class="ti ti-rotate"></i></button>
+          </div>
+        </div>
+        <button class="ni-btn ni-btn-w" id="ni-btn-dev"><i class="ti ti-analyze"></i>Phân tích độ lệch hiện tại</button>
+        <div id="ni-dev-note" class="ni-dev-note" role="status" aria-live="polite"></div>
+        <div id="ni-dev-result-wrap" style="display:none;margin-top:10px;">
+          <div id="ni-dev-result-toggle" class="ni-ctitle-toggle" style="font-size:11px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;font-weight:500;margin-bottom:6px;width:100%;" title="Thu gọn/Mở rộng">
+            <span class="ni-dev-result-title"><span class="ni-dev-result-heading"><i class="ti ti-file-diff"></i><span>Độ lệch hiện tại</span></span><span id="ni-dev-floor-badge" class="ni-dev-floor-badge">Đã tóm tắt 0 Lớp</span></span>
+            <button type="button" class="ni-dev-retry-btn" id="ni-dev-retry-btn" title="Tạm thời không có phạm vi có thể thử lại" aria-label="Tạm thời không có phạm vi có thể thử lại"><i class="ti ti-refresh"></i></button>
+            <i class="ti ti-chevron-down" style="font-size:12px;"></i>
+          </div>
+          <div id="ni-dev-result-body" style="display:none;">
+            <div class="ni-dev-section-list">
+              <div class="ni-dev-section">
+                <label class="ni-dev-section-title" for="ni-dev-changed-facts"><i class="ti ti-git-branch"></i>Sự thật đã thay đổi</label>
+                <textarea id="ni-dev-changed-facts" class="ni-dev-section-textarea" rows="5" spellcheck="false" placeholder="Nhập sự thật đã thay đổi…"></textarea>
+              </div>
+              <div class="ni-dev-section">
+                <label class="ni-dev-section-title" for="ni-dev-current-constraint"><i class="ti ti-adjustments"></i>Ràng buộc độ lệch hiện tại</label>
+                <textarea id="ni-dev-current-constraint" class="ni-dev-section-textarea" rows="5" spellcheck="false" placeholder="Nhập ràng buộc độ lệch hiện tại…"></textarea>
+              </div>
+              <div class="ni-dev-section">
+                <label class="ni-dev-section-title" for="ni-dev-preserved-facts"><i class="ti ti-book"></i>Sự thật nguyên tác vẫn được giữ lại</label>
+                <textarea id="ni-dev-preserved-facts" class="ni-dev-section-textarea" rows="5" spellcheck="false" placeholder="Nhập sự thật nguyên tác vẫn được giữ lại…"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Chế độ xuyên thư -->
+      <div class="ni-card">
+        <div class="ni-ctitle" style="position:relative">
+          <span class="ni-ctitle-label" style="min-width:65px"><i class="ti ti-book-2"></i>Chế độ xuyên thư</span>
+          <label class="ni-switch-row ni-switch-off" id="ni-tb-switch-row" style="margin:0;padding:0;border:none;background:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;flex:none;position:absolute;left:80px">
+            <span class="ni-switch-wrap" style="display:inline-flex;align-items:center;gap:4px">
+              <input type="checkbox" id="ni-tb-chk" style="position:absolute;opacity:0;width:0;height:0">
+              <span class="ni-switch-track"><span class="ni-switch-knob"></span></span>
+              <span class="ni-switch-txt" id="ni-tb-state" style="display:inline-block;font-size:11px;font-weight:700;transition:color .2s;color:var(--ni-primary,#A0445E)">Tắt</span>
+            </span>
+          </label>
+          <button class="ni-icon-btn" id="ni-tb-cfg-btn" title="Cài đặt xuyên thư" style="margin-left:auto"><i class="ti ti-settings"></i></button>
+          <button class="ni-icon-btn" id="ni-tb-prompt-btn" title="Chỉnh sửa prompt"><i class="ti ti-code"></i></button>
+        </div>
+        <p class="ni-desc" style="margin-top:6px"><i class="ti ti-alert-circle" style="font-size:12px;margin-right:3px;vertical-align:-1px"></i>Quản lý tiến độ cốt truyện trong thanh trạng thái văn bản chính.AI Sẽ tự động thúc đẩy cốt truyện dựa trên tình trạng hoàn thành nút.</p>
+
+        <!-- Bảng cài đặt -->
+        <div class="ni-api-panel" id="ni-tb-cfg-panel">
+          <div class="ni-field" style="margin-bottom:0">
+            <label style="margin-bottom:8px"><i class="ti ti-layout-list" style="font-size:12px;margin-right:4px;vertical-align:-1px"></i>Cách hiển thị tiến độ cốt truyện</label>
+            <div style="display:flex;align-items:center;gap:16px">
+              <label class="ni-toggle-label">
+                <input type="checkbox" id="ni-tb-display-statusbar">
+                <span class="ni-cfg-chk"><i class="ti ti-check"></i></span>
+                <span>Thanh trạng thái</span>
+              </label>
+              <label class="ni-toggle-label">
+                <input type="checkbox" id="ni-tb-display-popup">
+                <span class="ni-cfg-chk"><i class="ti ti-check"></i></span>
+                <span>Cửa sổ bật lên</span>
+              </label>
+            </div>
+          </div>
+          <div class="ni-field" style="margin-top:10px;margin-bottom:0">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <label style="display:flex;align-items:center;gap:5px">
+                <i class="ti ti-eye" style="font-size:12px"></i>Nhập vai
+                <span style="font-size:10px;color:var(--color-text-secondary);font-weight:400">Chỉ viết &lt;user&gt; Thông tin đã biết</span>
+              </label>
+              <label class="ni-toggle-wrap">
+                <input type="checkbox" id="ni-tb-immersion-mode">
+                <span class="ni-cfg-chk"><i class="ti ti-check"></i></span>
+              </label>
+            </div>
+            <div style="font-size:11px;color:var(--color-text-secondary);margin-top:6px;line-height:1.6">
+              ① Sau khi bật sẽ thêm ranh giới nhập vai cho phần mở đầu, thúc đẩy, duy trì và suy luận xuyên thư.<br>
+              ② AI Vẫn có thể dùng tài liệu nền để duy trì nhân quả, nhưng văn bản chính chỉ viết &lt;user&gt; Nội dung đã nhận thức, được thông báo hoặc có thể suy luận hợp lý.<br>
+              ③ Tên, thân phận, mối quan hệ và bí mật chưa được tiết lộ sẽ xuất hiện tự nhiên thông qua manh mối trong cốt truyện, tránh &lt;user&gt; Toàn tri bẩm sinh.
+            </div>
+          </div>
+          <div class="ni-field" style="margin-top:10px;margin-bottom:0">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <label style="display:flex;align-items:center;gap:5px">
+                <i class="ti ti-filter" style="font-size:12px"></i>Truy xuất nhẹ
+                <span style="font-size:10px;color:var(--color-text-secondary);font-weight:400">Cắt bỏ nội dung tương lai theo nút hiện tại</span>
+              </label>
+              <label class="ni-toggle-wrap">
+                <input type="checkbox" id="ni-tb-light-recall-mode">
+                <span class="ni-cfg-chk"><i class="ti ti-check"></i></span>
+              </label>
+            </div>
+            <div style="font-size:11px;color:var(--color-text-secondary);margin-top:6px;line-height:1.6">
+              ① Sau khi bật, truy xuất vector sẽ lấy thời gian, tiêu đề và đoạn văn của nút xuyên nhanh hiện tại làm điểm neo, ưu tiên giữ lại văn bản gốc đã nén gần nút.<br>
+              ② Các đoạn tiếp theo muộn hơn rõ rệt so với nút hiện tại sẽ bị cắt bỏ, giảm thiểu tiết lộ trước và chạy trước cốt truyện; sẽ không vector hóa lại, cũng không sửa đổi dữ liệu văn bản gốc.
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng prompt -->
+        <div class="ni-prompt-box" id="ni-tb-pb">
+          <div class="ni-pt-wrap" style="flex-direction:column;gap:10px">
+
+            <!-- Prompt thúc đẩy -->
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <label style="font-size:12px;color:var(--color-text-secondary)"><i class="ti ti-player-play" style="font-size:11px"></i> AI Prompt tiến triển (chèn một lần khi chuyển đổi nút)</label>
+                <button class="ni-pt-reset" id="ni-tb-advance-reset" title="Khôi phục mặc định" style="position:static;opacity:.6"><i class="ti ti-rotate"></i></button>
+              </div>
+              <textarea id="ni-tb-advance-prompt" class="ni-pt-textarea" rows="7" spellcheck="false" style="font-size:11px;line-height:1.6;padding:8px 10px;border:.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical;width:100%;font-family:inherit"></textarea>
+            </div>
+
+            <!-- Prompt duy trì -->
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <label style="font-size:12px;color:var(--color-text-secondary)"><i class="ti ti-refresh" style="font-size:11px"></i> Prompt duy trì (chèn vào mỗi tin nhắn)</label>
+                <button class="ni-pt-reset" id="ni-tb-ongoing-reset" title="Khôi phục mặc định" style="position:static;opacity:.6"><i class="ti ti-rotate"></i></button>
+              </div>
+              <textarea id="ni-tb-ongoing-prompt" class="ni-pt-textarea" rows="4" spellcheck="false" style="font-size:11px;line-height:1.6;padding:8px 10px;border:.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical;width:100%;font-family:inherit"></textarea>
+            </div>
+
+            <!-- Prompt nhập vai -->
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <label style="font-size:12px;color:var(--color-text-secondary)"><i class="ti ti-eye" style="font-size:11px"></i> Prompt nhập vai (thêm vào khi bật công tắc nhập vai)</label>
+                <button class="ni-pt-reset" id="ni-tb-immersion-reset" title="Khôi phục mặc định" style="position:static;opacity:.6"><i class="ti ti-rotate"></i></button>
+              </div>
+              <textarea id="ni-tb-immersion-prompt" class="ni-pt-textarea" rows="7" spellcheck="false" style="font-size:11px;line-height:1.6;padding:8px 10px;border:.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical;width:100%;font-family:inherit"></textarea>
+            </div>
+
+            <!-- Prompt suy luận -->
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <label style="font-size:12px;color:var(--color-text-secondary)"><i class="ti ti-chart-line" style="font-size:11px"></i> Prompt suy luận phần sau</label>
+                <button class="ni-pt-reset" id="ni-tb-infer-reset" title="Khôi phục mặc định" style="position:static;opacity:.6"><i class="ti ti-rotate"></i></button>
+              </div>
+              <div style="font-size:11px;color:var(--color-text-secondary);margin-top:-2px;margin-bottom:4px;text-align:center;">Cảm ơn Mặc Vũ@hhain666_74563 Quy tắc thanh lọc được thầy ủy quyền</div>
+              <textarea id="ni-tb-infer-prompt" class="ni-pt-textarea" rows="7" spellcheck="false" style="font-size:11px;line-height:1.6;padding:8px 10px;border:.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical;width:100%;font-family:inherit"></textarea>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Plot List Card -->
+      <!-- World Settings Card -->
+      <div class="ni-card" id="ni-world-card">
+        <div class="ni-ctitle ni-ctitle-toggle" id="ni-world-toggle-head" style="cursor:pointer;user-select:none;">
+          <span class="ni-ctitle-label"><i class="ti ti-world"></i>Thiết lập thế giới</span>
+          <i class="ti ti-chevron-down ni-world-chevron-icon" id="ni-world-chevron" style="margin-left:auto;font-size:14px;color:var(--color-text-tertiary);transition:transform .2s;"></i>
+        </div>
+        <div id="ni-world-body-wrap" style="display:none">
+          <div class="ni-world-gen-row" id="ni-world-gen-row">
+            <button class="ni-world-gen-all-btn" id="ni-world-gen-all"><i class="ti ti-sparkles"></i>AI Tạo tất cả</button>
+          </div>
+          <div id="ni-world-body"></div>
+        </div>
+      </div>
+
+      <div class="ni-card">
+        <div class="ni-ctitle">
+          <i class="ti ti-sitemap"></i>Cốt truyện quan trọng
+          <span class="ni-ml" id="ni-plot-count-lbl"></span>
+          <button class="ni-stage-map-btn" id="ni-stage-map-btn" title="Phân chia giai đoạn">
+            <i class="ti ti-layout-list"></i>Phân chia giai đoạn
+          </button>
+        </div>
+
+        <!-- Bảng phân chia giai đoạn -->
+        <div class="ni-stage-panel" id="ni-stage-panel" style="display:none">
+          <div class="ni-stage-panel-head">
+            <span class="ni-stage-panel-title">Phân chia giai đoạn</span>
+            <div class="ni-stage-panel-actions">
+              <button class="ni-sp-ai-btn" id="ni-sp-ai-btn">
+                <i class="ti ti-sparkles"></i>Tự động phân chia theo bước ngoặt
+              </button>
+              <button class="ni-sp-add-btn">
+                <i class="ti ti-plus"></i>Tạo giai đoạn mới
+              </button>
+            </div>
+          </div>
+          <div class="ni-stage-panel-footer">
+            <span class="ni-sp-hint" id="ni-sp-hint">Vui lòng tạo giai đoạn trước, sau đó chọn nút để đưa vào</span>
+            <div style="display:flex;gap:6px">
+              <button class="ni-sp-cancel-btn">Hủy</button>
+              <button class="ni-sp-confirm-btn" id="ni-sp-confirm-btn">
+                <i class="ti ti-check"></i>Xác nhận phân chia
+              </button>
+            </div>
+          </div>
+          <div class="ni-stage-slots" id="ni-stage-slots"></div>
+          <div class="ni-unassigned-section" id="ni-unassigned-section" style="display:none">
+            <div class="ni-unassigned-head" id="ni-unassigned-head">
+              <i class="ti ti-alert-circle" style="font-size:13px;color:#E91E8C"></i>
+              <span class="ni-unassigned-label">Nút chưa phân bổ</span>
+              <span class="ni-unassigned-count" id="ni-unassigned-count">0</span>
+              <i class="ti ti-chevron-down" id="ni-unassigned-chevron" style="font-size:12px;color:#E91E8C"></i>
+            </div>
+            <div class="ni-unassigned-nodes" id="ni-unassigned-nodes"></div>
+          </div>
+        </div>
+        <div class="ni-tab-row ni-plot-tab-row">
+          <button class="ni-tab on" data-tab="timeline"><i class="ti ti-timeline"></i> Dòng thời gian</button>
+          <button class="ni-tab" data-tab="main">Tuyến truyện chính</button>
+          <button class="ni-tab" data-tab="sub">Tuyến truyện phụ</button>
+          <button class="ni-tab" data-tab="pivot">Bước ngoặt quan trọng</button>
+          <div class="ni-plot-tab-actions">
+            <button class="ni-char-edit-btn ni-plot-link-btn" id="ni-plot-link-btn" title="AI Sửa chữa branch_links Liên kết" style="display:none"><i class="ti ti-link"></i>Sửa chữa liên kết</button>
+            <button class="ni-char-edit-btn" id="ni-plot-add-btn" title="Thêm sự kiện"><i class="ti ti-plus"></i></button>
+            <button class="ni-char-edit-btn" id="ni-plot-del-btn" title="Xóa sự kiện"><i class="ti ti-minus"></i></button>
+            <button class="ni-char-edit-btn" id="ni-plot-edit-btn" title="Chỉnh sửa sự kiện"><i class="ti ti-pencil"></i>Chỉnh sửa</button>
+          </div>
+        </div>
+        <!-- Chỉnh sửa sự kiện cốt truyện Modal -->
+        <div class="ni-modal-bg" id="ni-plot-modal" style="display:none">
+          <div class="ni-modal" style="width:400px">
+            <div class="ni-modal-title" id="ni-plot-modal-title">Thêm sự kiện</div>
+            <label class="ni-modal-label">Loại</label>
+            <div style="display:flex;gap:6px;margin-bottom:6px">
+              <button class="ni-tab ni-plot-type-btn on" data-ptype="main">Tuyến truyện chính</button>
+              <button class="ni-tab ni-plot-type-btn" data-ptype="sub">Tuyến truyện phụ</button>
+              <button class="ni-tab ni-plot-type-btn" data-ptype="pivot">Bước ngoặt quan trọng</button>
+            </div>
+            <div class="ni-cef-field">
+              <label class="ni-cef-label">Tiêu đề</label>
+              <input class="ni-modal-input" id="ni-plot-modal-title-input" placeholder="Tiêu đề sự kiện…">
+            </div>
+            <div class="ni-cef-field">
+              <label class="ni-cef-label">Nội dung</label>
+              <textarea class="ni-cef-ta" id="ni-plot-modal-body" placeholder="Mô tả sự kiện…"></textarea>
+            </div>
+            <div style="display:flex;gap:8px">
+              <div class="ni-cef-field" style="flex:1">
+                <label class="ni-cef-label">Thời gian</label>
+                <input class="ni-modal-input" id="ni-plot-modal-time" placeholder="Ví dụ: Ngày thứ ba">
+              </div>
+              <div class="ni-cef-field" style="flex:1">
+                <label class="ni-cef-label">Địa điểm</label>
+                <input class="ni-modal-input" id="ni-plot-modal-location" placeholder="Ví dụ: Hoàng cung">
+              </div>
+            </div>
+            <div class="ni-cef-field" id="ni-plot-modal-parent-wrap" style="display:none">
+              <label class="ni-cef-label">Cốt truyện liên kết</label>
+              <select class="ni-modal-input" id="ni-plot-modal-parent" style="cursor:pointer">
+                <option value="">Không chỉ định</option>
+              </select>
+            </div>
+            <div class="ni-cef-field" id="ni-plot-modal-pos-wrap">
+              <label class="ni-cef-label">Vị trí chèn</label>
+              <select class="ni-modal-input" id="ni-plot-modal-pos" style="cursor:pointer">
+                <option value="end">Cuối (thêm vào)</option>
+              </select>
+            </div>
+            <div class="ni-modal-btns">
+              <button class="ni-modal-cancel" id="ni-plot-modal-cancel">Hủy</button>
+              <button class="ni-modal-confirm" id="ni-plot-modal-save">Lưu</button>
+            </div>
+          </div>
+        </div>
+        <!-- Xóa thanh thông báo chế độ chọn -->
+        <div id="ni-plot-del-bar" style="display:none" class="ni-char-del-bar">
+          <span>Nhấp vào sự kiện để chọn xóa</span>
+          <div>
+            <button class="ni-char-del-cancel" id="ni-plot-del-cancel">Hủy</button>
+            <button class="ni-char-del-confirm" id="ni-plot-del-confirm">Xóa mục đã chọn</button>
+          </div>
+        </div>
+        <div class="ni-tp on" id="ni-tp-timeline"><div class="ni-empty"><i class="ti ti-book-off"></i>Tự động tạo sau khi dọn dẹp xong</div></div>
+        <div class="ni-tp" id="ni-tp-main"><div class="ni-empty"><i class="ti ti-book-off"></i>Tự động tạo sau khi dọn dẹp xong</div></div>
+        <div class="ni-tp" id="ni-tp-sub"><div class="ni-empty"><i class="ti ti-book-off"></i>Tự động tạo sau khi dọn dẹp xong</div></div>
+        <div class="ni-tp" id="ni-tp-pivot"><div class="ni-empty"><i class="ti ti-book-off"></i>Tự động tạo sau khi dọn dẹp xong</div></div>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: CHARACTERS ========== -->
+    <div class="ni-page" id="ni-pg-char">
+      <div class="ni-card ni-user-sub-card">
+        <div class="ni-user-sub-wrap">
+          <div class="ni-user-sub-head">
+            <span class="ni-user-sub-title"><i class="ti ti-user-scan"></i>Nhân vật đại diện của người dùng</span>
+            <label class="ni-switch-row ni-switch-off" id="ni-user-sub-switch-row">
+              <span class="ni-switch-wrap">
+                <input type="checkbox" id="ni-user-sub-chk">
+                <span class="ni-switch-track"><span class="ni-switch-knob"></span></span>
+                <span class="ni-switch-txt" id="ni-user-sub-state" style="display:inline-block;font-size:11px;font-weight:700;transition:color .2s;color:var(--ni-primary,#A0445E)">Tắt</span>
+              </span>
+            </label>
+            <button class="ni-icon-btn" id="ni-user-sub-cfg-btn" title="Cài đặt nhân vật đại diện của người dùng"><i class="ti ti-settings"></i></button>
+            <button class="ni-icon-btn" id="ni-user-sub-prompt-btn" title="Xem prompt nhân vật đại diện của người dùng"><i class="ti ti-code"></i></button>
+          </div>
+          <div class="ni-user-sub-note"><i class="ti ti-info-circle"></i><span>Thay thế nhân vật đã chọn và danh xưng đã đánh dấu khi chèn thành &lt;user&gt;，Văn bản gốc và dữ liệu vector không thay đổi.</span></div>
+          <div class="ni-api-panel" id="ni-user-sub-panel">
+            <div class="ni-user-sub-grid">
+              <label class="ni-cef-label">Nhân vật đại diện</label>
+              <select class="ni-cef-input ni-cef-select" id="ni-user-sub-char"></select>
+            </div>
+            <div class="ni-user-sub-grid ni-user-sub-mode-grid">
+              <label class="ni-cef-label">Phương thức đại diện</label>
+              <div class="ni-user-sub-mode" id="ni-user-sub-mode" role="radiogroup" aria-label="Phương thức đại diện">
+                <button type="button" class="ni-user-sub-mode-btn" data-user-sub-mode="replace" aria-pressed="true">Thay thế cuộc đời nhân vật gốc</button>
+                <button type="button" class="ni-user-sub-mode-btn" data-user-sub-mode="play" aria-pressed="false">Đóng vai nhân vật gốc</button>
+              </div>
+            </div>
+            <div class="ni-user-sub-list" id="ni-user-sub-list"></div>
+            <div class="ni-user-sub-actions">
+              <button class="ni-char-edit-btn" id="ni-user-sub-add"><i class="ti ti-plus"></i>Thêm danh xưng</button>
+              <button class="ni-char-edit-btn" id="ni-user-sub-reset"><i class="ti ti-refresh"></i>Đặt lại các mục đã chọn của cuộc trò chuyện này</button>
+            </div>
+          </div>
+          <div class="ni-prompt-box" id="ni-user-sub-pb">
+            <div class="ni-pt-wrap ni-user-sub-prompt-wrap">
+              <div class="ni-user-sub-prompt-note">
+                <i class="ti ti-info-circle"></i>
+                <span>Bật“Nhân vật đại diện của người dùng”、Khi chọn nhân vật và giữ lại ít nhất một danh xưng hợp lệ, prompt này sẽ được chèn dưới dạng prompt hệ thống ẩn trước mỗi yêu cầu; sau khi chuyển đổi phương thức đại diện, nhân vật hoặc danh xưng sẽ tự động cập nhật. Khi tắt sẽ không gửi prompt đại diện, nhưng sẽ gửi“Về nhân vật người dùng” prompt ranh giới.</span>
+              </div>
+              <div>
+                <div class="ni-user-sub-prompt-head">
+                  <label><i class="ti ti-code"></i> Prompt có hiệu lực hiện tại</label>
+                  <span id="ni-user-sub-prompt-state">Chưa bật</span>
+                </div>
+                <textarea id="ni-user-sub-prompt-preview" class="ni-pt-textarea" rows="6" spellcheck="false"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ni-card">
+        <div class="ni-ctitle" id="ni-char-card-title">
+          <span class="ni-ctitle-label"><i class="ti ti-users"></i>Thiết lập nhân vật</span>
+          <div class="ni-ctitle-prog" id="ni-char-title-prog" style="display:none">
+            <span class="ni-title-note" id="ni-char-title-note"></span>
+            <div class="ni-ctitle-prog-track">
+              <div class="ni-ctitle-prog-bar" id="ni-char-title-bar" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="ni-char-title-actions">
+            <div class="ni-gen-chars-wrap">
+              <button class="ni-gen-btn ni-char-auto-sleep-btn on" id="ni-char-auto-sleep-btn" title="Khi bắt đầu giai đoạn, tự động tắt thiết lập nhân vật phụ không xuất hiện trong văn bản của giai đoạn này; giữ lại nhân vật chính và nhân vật đại diện">
+                <i class="ti ti-moon"></i>Tự động ngủ
+              </button>
+              <span class="ni-gen-chars-note ni-char-auto-sleep-note" id="ni-char-auto-sleep-note">Tắt chèn nhân vật lâu không xuất hiện</span>
+            </div>
+            <div class="ni-gen-chars-wrap">
+              <button class="ni-gen-btn" id="ni-btn-gen-chars" title="Gọi AI Cập nhật thiết lập nhân vật (chèn nguyên tác+cuộc trò chuyện hiện tại)">
+                <i class="ti ti-sparkles"></i>AI Cập nhật thiết lập nhân vật
+              </button>
+              <span class="ni-gen-chars-note">Chỉ cập nhật nhân vật đã kích hoạt</span>
+            </div>
+          </div>
+        </div>
+        <div class="ni-char-toolbar">
+          <!-- Hàng 1: Ngăn kéo giai đoạn + Bật tất cả/Tắt tất cả -->
+          <div class="ni-toolbar-row" id="ni-char-stage-row" style="display:none">
+            <div style="flex:1"></div>
+            <div class="ni-stage-drawer" id="ni-stage-drawer">
+              <!-- Thao tác hàng loạt theo giai đoạn xuất hiện lần đầu (nhân vật chính không bị ảnh hưởng) -->
+              <button class="ni-drawer-trigger" id="ni-drawer-trigger" title="Thao tác hàng loạt theo giai đoạn xuất hiện lần đầu (nhân vật chính không bị ảnh hưởng)">
+                <i class="ti ti-users" style="font-size:13px"></i>
+                <span id="ni-drawer-label">Chọn theo giai đoạn</span>
+                <i class="ti ti-chevron-down" style="font-size:11px" id="ni-drawer-chevron"></i>
+              </button>
+              <div class="ni-drawer-panel" id="ni-drawer-panel">
+                <div class="ni-drawer-actions">
+                  <button id="ni-drawer-all"><i class="ti ti-check" style="font-size:11px"></i>Chọn tất cả</button>
+                  <button id="ni-drawer-none"><i class="ti ti-x" style="font-size:11px"></i>Bỏ chọn tất cả</button>
+                  <button id="ni-drawer-toggle-empty" title="Hiển thị/Ẩn giai đoạn không có nhân vật"><i class="ti ti-eye-off" style="font-size:11px"></i>Giai đoạn trống</button>
+                </div>
+                <div class="ni-drawer-note" id="ni-drawer-note">Hiện đã bật:—</div>
+                <div class="ni-drawer-list" id="ni-drawer-list"></div>
+              </div>
+            </div>
+            <div class="ni-vdiv"></div>
+            <button class="ni-bulk-btn on" id="ni-char-enable-all" title="Bật chèn tất cả nhân vật của danh mục hiện tại"><i class="ti ti-check"></i>Bật tất cả</button>
+            <button class="ni-bulk-btn off" id="ni-char-disable-all" title="Tắt chèn tất cả nhân vật của danh mục hiện tại"><i class="ti ti-x"></i>Tắt tất cả</button>
+          </div>
+          <!-- Nếu không có giai đoạn thì chỉ hiển thị bật tất cả/tắt tất cả (hàng đơn) -->
+          <div class="ni-toolbar-row" id="ni-char-bulk-row">
+            <button class="ni-bulk-btn on" id="ni-char-enable-all-simple" title="Bật chèn tất cả nhân vật của danh mục hiện tại"><i class="ti ti-check"></i>Bật tất cả</button>
+            <button class="ni-bulk-btn off" id="ni-char-disable-all-simple" title="Tắt chèn tất cả nhân vật của danh mục hiện tại"><i class="ti ti-x"></i>Tắt tất cả</button>
+          </div>
+          <!-- Hàng 2:tab + Thêm/Xóa -->
+          <div class="ni-tabs-row">
+            <div class="ni-tab-row" id="ni-char-tab-row">
+              <button class="ni-tab on" data-role="Nhân vật chính">Nhân vật chính</button>
+              <button class="ni-tab" data-role="Nhân vật phụ">Nhân vật phụ</button>
+              <button class="ni-tab" data-role="Phản diện">Phản diện</button>
+              <button class="ni-tab" data-role="Khác">Khác</button>
+            </div>
+            <div class="ni-vdiv"></div>
+            <div class="ni-pm-group">
+              <button class="ni-char-pm-btn" id="ni-btn-add-char" title="Thêm nhân vật"><i class="ti ti-plus"></i></button>
+              <button class="ni-char-pm-btn" id="ni-btn-del-char" title="Xóa nhân vật"><i class="ti ti-minus"></i></button>
+            </div>
+          </div>
+        </div>
+        <div id="ni-char-list"><div class="ni-empty"><i class="ti ti-ghost"></i>Tự động tạo sau khi dọn dẹp xong</div></div>
+      </div>
+    </div>
+
+    <!-- Cửa sổ bật lên thêm nhân vật -->
+    <div class="ni-modal-bg" id="ni-add-char-modal" style="display:none">
+      <div class="ni-modal">
+        <div class="ni-modal-title">Thêm nhân vật</div>
+        <div class="ni-cef-field">
+          <label class="ni-cef-label"><i class="ti ti-user" aria-hidden="true"></i>Họ tên</label>
+          <input type="text" class="ni-cef-ta" style="field-sizing:content;min-height:unset;padding:6px 8px" id="ni-new-char-name" placeholder="Nhập tên nhân vật">
+        </div>
+        <div class="ni-cef-field">
+          <label class="ni-cef-label"><i class="ti ti-tag" aria-hidden="true"></i>Phân loại</label>
+          <select class="ni-cef-ta" style="min-height:unset;padding:6px 8px;cursor:pointer" id="ni-new-char-role">
+            <option>Nhân vật chính</option><option>Nhân vật phụ</option><option>Phản diện</option><option>Khác</option>
+          </select>
+        </div>
+        <div class="ni-cef-field" style="margin-top:10px">
+          <label class="ni-cef-label"><i class="ti ti-gender-bigender" aria-hidden="true"></i>Giới tính</label>
+          <input type="text" class="ni-cef-ta" style="field-sizing:content;min-height:unset;padding:6px 8px" id="ni-new-char-gender" placeholder="Nam/Nữ/Khác…">
+        </div>
+        <div class="ni-cef-field">
+          <label class="ni-cef-label"><i class="ti ti-layout-list" aria-hidden="true"></i>Giai đoạn xuất hiện lần đầu</label>
+          <select class="ni-cef-ta" style="min-height:unset;padding:6px 8px;cursor:pointer" id="ni-new-char-firststage">
+            <option value="">— Không chỉ định —</option>
+          </select>
+        </div>
+        <div class="ni-cef-field">
+          <label class="ni-cef-label"><i class="ti ti-id-badge" aria-hidden="true"></i>Thân phận</label>
+          <textarea class="ni-cef-ta" id="ni-new-char-identity" placeholder="Bối cảnh thân phận, xuất thân, chức vụ…"></textarea>
+        </div>
+        <div class="ni-cef-field">
+          <label class="ni-cef-label"><i class="ti ti-eye" aria-hidden="true"></i>Ngoại hình</label>
+          <textarea class="ni-cef-ta" id="ni-new-char-appearance" placeholder="Từ khóa miêu tả ngoại hình…"></textarea>
+        </div>
+        <div class="ni-cef-field">
+          <label class="ni-cef-label"><i class="ti ti-sparkles" aria-hidden="true"></i>Tính cách</label>
+          <textarea class="ni-cef-ta" id="ni-new-char-personality" placeholder="Đặc điểm tính cách…"></textarea>
+        </div>
+        <div class="ni-cef-field">
+          <label class="ni-cef-label"><i class="ti ti-users" aria-hidden="true"></i>Mối quan hệ</label>
+          <textarea class="ni-cef-ta" id="ni-new-char-relations" placeholder="Tên nhân vật: Mô tả mối quan hệ, nhiều mục phân cách bằng dấu chấm phẩy…"></textarea>
+        </div>
+        <div class="ni-modal-btns">
+          <button class="ni-modal-cancel" id="ni-add-char-cancel">Hủy</button>
+          <button class="ni-modal-confirm" id="ni-add-char-confirm">Thêm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: SETTINGS ========== -->
+    <div class="ni-page" id="ni-pg-settings">
+
+      <!-- 1. Công tắc plugin -->
+      <div class="ni-card">
+        <div class="ni-ctitle" style="margin-bottom:0;justify-content:flex-start;gap:8px;position:relative">
+          <span class="ni-ctitle-label" style="min-width:65px"><i class="ti ti-power"></i>Công tắc tổng của plugin</span>
+          <label class="ni-switch-row ni-switch-off" id="ni-plugin-switch-row" style="margin:0;padding:0;border:none;background:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;flex:none;position:absolute;left:80px">
+            <span class="ni-switch-wrap" style="display:inline-flex;align-items:center;gap:4px">
+              <input type="checkbox" id="ni-plugin-chk" style="position:absolute;opacity:0;width:0;height:0">
+              <span class="ni-switch-track">
+                <span class="ni-switch-knob"></span>
+              </span>
+              <span class="ni-switch-txt" id="ni-plugin-state" style="display:inline-block;font-size:11px;font-weight:700;transition:color .2s;color:var(--ni-primary,#A0445E)">Bật</span>
+            </span>
+            <span id="ni-plugin-disabled-hint" style="display:none;color:var(--color-text-secondary);font-size:11px;font-weight:500;letter-spacing:.06em;align-items:center;gap:3px"><i class="ti ti-alert-circle"></i> Dừng chèn</span>
+          </label>
+          <button class="ni-icon-btn" id="ni-global-prompt-btn" title="Chỉnh sửa prompt" style="margin-left:auto"><i class="ti ti-code"></i></button>
+        </div>
+      </div>
+
+      <!-- Bảng prompt toàn cục -->
+      <div class="ni-prompt-box" id="ni-global-pb">
+        <div class="ni-global-source-row">
+          <label class="ni-toggle-label">
+            <input type="checkbox" id="ni-global-source-tavern">
+            <span class="ni-cfg-chk"><i class="ti ti-check"></i></span>
+            <span>Theo preset của Tavern</span>
+          </label>
+          <label class="ni-toggle-label">
+            <input type="checkbox" id="ni-global-source-builtin" checked>
+            <span class="ni-cfg-chk"><i class="ti ti-check"></i></span>
+            <span>Prompt tích hợp sẵn</span>
+          </label>
+          <label class="ni-toggle-label">
+            <input type="checkbox" id="ni-global-source-none">
+            <span class="ni-cfg-chk"><i class="ti ti-check"></i></span>
+            <span>Không sử dụng</span>
+          </label>
+        </div>
+        <div id="ni-global-builtin-box">
+          <div class="ni-global-prompt-headrow">
+            <div class="ni-global-prompt-title"><i class="ti ti-arrow-bar-to-up"></i>Prompt phần đầu</div>
+            <div class="ni-global-prompt-note">Cảm ơn Tiểu Bạch Thủ Sáo@ha.7.mi Từ phá giới hạn được tác giả ủy quyền</div>
+          </div>
+          <div class="ni-pt-wrap">
+            <textarea id="ni-global-pt-content" class="ni-pt-textarea" spellcheck="false"></textarea>
+            <button class="ni-pt-reset" id="ni-global-pt-reset" title="Khôi phục prompt mặc định"><i class="ti ti-rotate"></i></button>
+          </div>
+          <div class="ni-global-prompt-title"><i class="ti ti-arrow-bar-to-down"></i>Prompt phần đuôi</div>
+          <div class="ni-pt-wrap">
+            <textarea id="ni-global-tail-pt-content" class="ni-pt-textarea" spellcheck="false"></textarea>
+            <button class="ni-pt-reset" id="ni-global-tail-pt-reset" title="Xóa prompt phần đuôi"><i class="ti ti-rotate"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ni-card" id="ni-theme-card">
+        <div class="ni-ctitle ni-ctitle-toggle" id="ni-theme-toggle-head" style="cursor:pointer;user-select:none;">
+          <span class="ni-ctitle-label"><i class="ti ti-palette"></i>Phối màu giao diện</span>
+          <i class="ti ti-chevron-down" id="ni-theme-chevron" style="margin-left:auto;font-size:14px;color:var(--color-text-tertiary);transition:transform .2s;"></i>
+        </div>
+        <div id="ni-theme-body" style="display:none">
+          <div class="ni-field ni-theme-preset-row">
+            <label>Chủ đề</label>
+            <div class="ni-theme-preset-controls">
+              <select id="ni-theme-preset" class="ni-theme-select">
+                <option value="default">Mặc định</option>
+              </select>
+              <button class="ni-theme-tool-btn" id="ni-theme-import" title="Nhập"><i class="ti ti-file-import"></i></button>
+              <button class="ni-theme-tool-btn" id="ni-theme-export" title="Xuất"><i class="ti ti-file-export"></i></button>
+              <button class="ni-theme-tool-btn" id="ni-theme-new" title="Tạo mới"><i class="ti ti-plus"></i></button>
+              <button class="ni-theme-tool-btn" id="ni-theme-delete" title="Xóa"><i class="ti ti-trash"></i></button>
+              <button class="ni-theme-tool-btn" id="ni-theme-save" title="Lưu"><i class="ti ti-device-floppy"></i></button>
+            </div>
+          </div>
+          <input type="file" id="ni-theme-import-file" accept=".json,application/json" style="display:none">
+          <div class="ni-theme-custom-row">
+            <label for="ni-theme-primary">Màu chính</label>
+            <div class="ni-theme-color-wrap">
+              <input type="color" id="ni-theme-primary" class="ni-theme-color-input" data-theme-color="primary" value="#A0445E">
+              <span class="ni-theme-swatch" id="ni-theme-primary-swatch"></span>
+              <input type="text" id="ni-theme-primary-code" class="ni-theme-code" data-theme-color-code="primary" value="#A0445E" spellcheck="false" inputmode="text">
+            </div>
+          </div>
+          <div class="ni-theme-custom-row">
+            <label for="ni-theme-success">Màu phụ</label>
+            <div class="ni-theme-color-wrap">
+              <input type="color" id="ni-theme-success" class="ni-theme-color-input" data-theme-color="success" value="#1D9E75">
+              <span class="ni-theme-swatch" id="ni-theme-success-swatch"></span>
+              <input type="text" id="ni-theme-success-code" class="ni-theme-code" data-theme-color-code="success" value="#1D9E75" spellcheck="false" inputmode="text">
+            </div>
+          </div>
+          <div class="ni-theme-custom-row">
+            <label for="ni-theme-pivot">Nhấn mạnh</label>
+            <div class="ni-theme-color-wrap">
+              <input type="color" id="ni-theme-pivot" class="ni-theme-color-input" data-theme-color="pivot" value="#D68AC2">
+              <span class="ni-theme-swatch" id="ni-theme-pivot-swatch"></span>
+              <input type="text" id="ni-theme-pivot-code" class="ni-theme-code" data-theme-color-code="pivot" value="#D68AC2" spellcheck="false" inputmode="text">
+            </div>
+          </div>
+          <div class="ni-theme-custom-row">
+            <label for="ni-theme-warning">Cảnh báo</label>
+            <div class="ni-theme-color-wrap">
+              <input type="color" id="ni-theme-warning" class="ni-theme-color-input" data-theme-color="warning" value="#C05A62">
+              <span class="ni-theme-swatch" id="ni-theme-warning-swatch"></span>
+              <input type="text" id="ni-theme-warning-code" class="ni-theme-code" data-theme-color-code="warning" value="#C05A62" spellcheck="false" inputmode="text">
+            </div>
+          </div>
+          <div class="ni-theme-divider"></div>
+          <label class="ni-switch-row" id="ni-theme-surface-switch-row">
+            <span class="ni-switch-label">Theo giao diện làm đẹp</span>
+            <span class="ni-switch-wrap">
+              <input type="checkbox" id="ni-theme-surface-follow" style="position:absolute;opacity:0;width:0;height:0">
+              <span class="ni-switch-track"><span class="ni-switch-knob"></span></span>
+              <span class="ni-switch-txt" id="ni-theme-surface-state" style="display:inline-block;font-size:11px;font-weight:700;transition:color .2s;color:var(--ni-primary,#A0445E)">Bật</span>
+            </span>
+          </label>
+          <label class="ni-switch-row" id="ni-theme-borderless-row">
+            <span class="ni-switch-label">Xóa viền</span>
+            <span class="ni-switch-wrap">
+              <input type="checkbox" id="ni-theme-borderless" style="position:absolute;opacity:0;width:0;height:0">
+              <span class="ni-switch-track"><span class="ni-switch-knob"></span></span>
+              <span class="ni-switch-txt" id="ni-theme-borderless-state" style="display:inline-block;font-size:11px;font-weight:700;transition:color .2s;color:var(--ni-primary,#A0445E)">Tắt</span>
+            </span>
+          </label>
+          <label class="ni-switch-row" id="ni-theme-cardless-row">
+            <span class="ni-switch-label">Xóa thẻ</span>
+            <span class="ni-switch-wrap">
+              <input type="checkbox" id="ni-theme-cardless" style="position:absolute;opacity:0;width:0;height:0">
+              <span class="ni-switch-track"><span class="ni-switch-knob"></span></span>
+              <span class="ni-switch-txt" id="ni-theme-cardless-state" style="display:inline-block;font-size:11px;font-weight:700;transition:color .2s;color:var(--ni-primary,#A0445E)">Tắt</span>
+            </span>
+          </label>
+          <label class="ni-switch-row" id="ni-theme-statusbar-follow-row">
+            <span class="ni-switch-label">Thanh trạng thái đi kèm</span>
+            <span class="ni-switch-wrap">
+              <input type="checkbox" id="ni-theme-statusbar-follow" style="position:absolute;opacity:0;width:0;height:0">
+              <span class="ni-switch-track"><span class="ni-switch-knob"></span></span>
+              <span class="ni-switch-txt" id="ni-theme-statusbar-follow-state" style="display:inline-block;font-size:11px;font-weight:700;transition:color .2s;color:var(--ni-primary,#A0445E)">Tắt</span>
+            </span>
+          </label>
+          <label class="ni-switch-row" id="ni-theme-icon-replace-row" title="Sử dụng Ali iconfont Thay thế biểu tượng plugin">
+            <span class="ni-switch-label">Thay thế biểu tượng</span>
+            <span class="ni-switch-wrap">
+              <input type="checkbox" id="ni-theme-icon-replace" style="position:absolute;opacity:0;width:0;height:0">
+              <span class="ni-switch-track"><span class="ni-switch-knob"></span></span>
+              <span class="ni-switch-txt" id="ni-theme-icon-replace-state" style="display:inline-block;font-size:11px;font-weight:700;transition:color .2s;color:var(--ni-primary,#A0445E)">Tắt</span>
+            </span>
+          </label>
+          <div class="ni-theme-custom-row">
+            <label for="ni-theme-background">Nền</label>
+            <div class="ni-theme-color-wrap">
+              <input type="color" id="ni-theme-background" class="ni-theme-color-input" data-theme-color="background" value="#FFFDFA">
+              <span class="ni-theme-swatch" id="ni-theme-background-swatch"></span>
+              <input type="text" id="ni-theme-background-code" class="ni-theme-code" data-theme-color-code="background" value="#FFFDFA" spellcheck="false" inputmode="text">
+            </div>
+          </div>
+          <div class="ni-theme-custom-row">
+            <label for="ni-theme-text">Văn bản</label>
+            <div class="ni-theme-color-wrap">
+              <input type="color" id="ni-theme-text" class="ni-theme-color-input" data-theme-color="text" value="#000000">
+              <span class="ni-theme-swatch" id="ni-theme-text-swatch"></span>
+              <input type="text" id="ni-theme-text-code" class="ni-theme-code" data-theme-color-code="text" value="#000000" spellcheck="false" inputmode="text">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Thư viện tiểu thuyết -->
+      <div class="ni-card">
+        <div class="ni-ctitle">
+          <span class="ni-ctitle-label"><i class="ti ti-books"></i>Thư viện tiểu thuyết</span>
+          <span class="ni-ml" id="ni-lib-count-lbl"></span>
+        </div>
+        <p class="ni-desc">Quản lý bản ghi nhanh dữ liệu của nhiều tiểu thuyết tại đây. Chuyển đổi tiểu thuyết sẽ tải dữ liệu tương ứng vào không gian làm việc hiện tại (ghi đè dữ liệu trang xử lý).</p>
+        <div class="ni-tool-row" style="margin-bottom:8px">
+          <button class="ni-btn ni-btn-p ni-btn-inline" id="ni-lib-save-btn"><i class="ti ti-device-floppy"></i>Lưu</button>
+        </div>
+        <!-- Ô nhập lưu bản ghi nhanh (mở rộng) -->
+        <div class="ni-lib-save-panel-box" id="ni-lib-save-panel" style="display:none">
+          <div class="ni-field">
+            <label>Tên bản ghi nhanh</label>
+            <input type="text" id="ni-lib-save-name" placeholder="Ví dụ: Đấu Phá Thương Khung v1">
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="ni-modal-cancel" id="ni-lib-save-cancel">Hủy</button>
+            <button class="ni-modal-confirm" id="ni-lib-save-confirm"><i class="ti ti-check"></i>Lưu</button>
+          </div>
+        </div>
+        <div id="ni-lib-list" style="margin-top:8px"></div>
+      </div>
+
+      <!-- 3. Nhập/Xuất -->
+      <div class="ni-card">
+        <div class="ni-ctitle"><span class="ni-ctitle-label"><i class="ti ti-transfer"></i>Nhập / Xuất</span></div>
+        <p class="ni-desc">Đóng gói tất cả cài đặt hiện tại (dọn dẹp văn bản, văn phong, nút cốt truyện, thiết lập nhân vật, phân chia giai đoạn, API cấu hình) và dữ liệu vector thành  ZIP tệp, có thể dùng để di chuyển giữa các thiết bị hoặc sao lưu khôi phục. Phiên bản cũ  JSON tệp vẫn có thể nhập (không chứa vector).</p>
+        <div class="ni-tool-row" style="flex-wrap:wrap;gap:8px">
+          <button class="ni-btn ni-btn-p ni-btn-inline" id="ni-export-btn"><i class="ti ti-file-export"></i>Xuất ZIP</button>
+          <button class="ni-btn ni-btn-w ni-btn-inline" id="ni-import-btn"><i class="ti ti-file-import"></i>Nhập ZIP / JSON</button>
+          <input type="file" id="ni-import-fi" style="display:none" accept=".zip,.json">
+        </div>
+        <div class="ni-import-result" id="ni-import-result" style="display:none"></div>
+      </div>
+
+      <!-- 4. Xóa bộ nhớ cache -->
+      <div class="ni-card">
+        <div class="ni-ctitle"><span class="ni-ctitle-label"><i class="ti ti-trash"></i>Xóa bộ nhớ cache</span></div>
+        <p class="ni-desc">Xóa dữ liệu mà plugin này lưu trong  IndexedDB  bộ nhớ cache vector (không ảnh hưởng đến cài đặt và dữ liệu cốt truyện).</p>
+        <div class="ni-tool-row" style="flex-wrap:wrap;gap:8px">
+          <button class="ni-btn ni-btn-danger ni-btn-inline" id="ni-clear-vec-btn"><i class="ti ti-database-off"></i>Xóa bộ nhớ cache vector</button>
+          <button class="ni-btn ni-btn-danger ni-btn-inline" id="ni-clear-all-btn"><i class="ti ti-circle-off"></i>Xóa toàn bộ dữ liệu</button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ========== PAGE: STAGES ========== -->
+    <div class="ni-page" id="ni-pg-stage">
+      <div class="ni-card">
+        <div class="ni-ctitle" id="ni-stage-card-title">
+          <span class="ni-ctitle-label"><i class="ti ti-layout-list"></i>Giai đoạn cốt truyện<span class="ni-ml" id="ni-stage-active-lbl">—</span></span>
+          <button class="ni-icon-btn" id="ni-stage-prompt-btn" title="Chỉnh sửa prompt"><i class="ti ti-code"></i></button>
+          <button class="ni-icon-btn" id="ni-vec-off-btn" title="Tắt chèn vector hóa (có dữ liệu vector nhưng tạm thời không gọi)" style="display:none"><i class="ti ti-vector-off"></i></button>
+          <div class="ni-stage-gen-btns">
+            <div class="ni-ctitle-prog" id="ni-stage-title-prog" style="display:none">
+              <span class="ni-title-note" id="ni-stage-title-note"></span>
+              <div class="ni-ctitle-prog-track">
+                <div class="ni-ctitle-prog-bar" id="ni-stage-title-bar" style="width:0%"></div>
+              </div>
+            </div>
+            <button class="ni-gen-btn" id="ni-btn-gen-stages-empty" title="Chỉ tạo cho các giai đoạn chưa có tóm tắt, các tóm tắt đã có giữ nguyên">
+              <i class="ti ti-sparkles"></i>Điền vào chỗ trống
+            </button>
+            <button class="ni-gen-btn" id="ni-btn-gen-stages" title="Tạo tiêu đề và tóm tắt cho tất cả các giai đoạn (sẽ ghi đè lên các tóm tắt đã có)">
+              <i class="ti ti-sparkles"></i>Tạo tất cả
+            </button>
+          </div>
+        </div>
+        <div class="ni-prompt-box" id="ni-stage-pb">
+          <div class="ni-pt-toolbar">
+            <label class="ni-toggle-label">
+              <input type="checkbox" id="ni-stage-pt-enabled" checked>
+              <span>Bật prompt diễn xuất</span>
+            </label>
+            <button class="ni-pt-reset" id="ni-stage-pt-reset" title="Khôi phục prompt mặc định"><i class="ti ti-rotate"></i></button>
+          </div>
+          <div class="ni-pt-wrap">
+            <textarea id="ni-stage-pt-content" class="ni-pt-textarea" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <div class="ni-hint-box"><i class="ti ti-info-circle"></i>Đã vector hóa + Bật → Truy xuất vector ngữ nghĩa; Chưa vector hóa + Bật → Chèn theo chế độ "Chèn chưa vector hóa" ở bên phải; Tắt → Bỏ qua hoàn toàn.</div>
+        <div class="ni-stage-bulk-row">
+          <div class="ni-stage-inj-mode-wrap">
+            <label class="ni-stage-inj-mode-lbl">Chèn chưa vector hóa</label>
+            <select id="ni-raw-inj-mode" class="ni-stage-inj-mode-sel">
+              <option value="nodes" selected>Nút cốt truyện</option>
+              <option value="compressed">Nén văn bản gốc</option>
+            </select>
+          </div>
+          <button class="ni-bulk-btn on" id="ni-stage-enable-all" title="Bật tất cả giai đoạn"><i class="ti ti-check"></i>Bật tất cả</button>
+          <button class="ni-bulk-btn off" id="ni-stage-disable-all" title="Tắt tất cả giai đoạn"><i class="ti ti-x"></i>Tắt tất cả</button>
+        </div>
+        <div id="ni-stage-list"><div class="ni-empty"><i class="ti ti-layout-list"></i>Vui lòng hoàn thành dọn dẹp ở trang xử lý trước</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="ni-btm-nav">
+    <button class="ni-nav-btn on" data-page="process"><i class="ti ti-tool"></i>Xử lý</button>
+    <button class="ni-nav-btn" data-page="plot"><i class="ti ti-sitemap"></i>Cốt truyện</button>
+    <button class="ni-nav-btn" data-page="char"><i class="ti ti-users"></i>Nhân vật</button>
+    <button class="ni-nav-btn" data-page="stage"><i class="ti ti-layout-list"></i>Giai đoạn</button>
+    <button class="ni-nav-btn" data-page="settings"><i class="ti ti-settings-2"></i>Cài đặt</button>
+  </div>
+</div>
+
+<!-- ══ Cửa sổ bật lên xuyên thư (Phong cách biên lai)══ -->
+<style>
+#ni-fab{position:fixed;width:40px;height:40px;border-radius:50%;z-index:9999;cursor:grab;user-select:none;background:linear-gradient(135deg,#b8a8f8 0%,#9ac8f0 40%,#f0a8d0 100%);box-shadow:0 4px 18px rgba(160,130,220,.38),0 1px 4px rgba(160,130,220,.2),inset 0 1px 2px rgba(255,255,255,.5);display:none;align-items:center;justify-content:center;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s}
+#ni-fab::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45) 0%,transparent 65%);pointer-events:none}
+#ni-fab.open{background:linear-gradient(135deg,#c8b8ff 0%,#a8d8ff 40%,#ffb8e0 100%)}
+#ni-fab:active{cursor:grabbing}
+#ni-fab svg{pointer-events:none}
+#ni-fab-ring{position:fixed;border-radius:50%;border:2px solid rgba(180,155,245,.45);pointer-events:none;z-index:9998;animation:ni-fabRing 2.8s ease-in-out infinite;display:none}
+@keyframes ni-fabRing{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.15);opacity:0}}
+#ni-popup-wrap{position:fixed !important;left:0 !important;top:0 !important;width:100vw !important;height:100vh !important;z-index:9997;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#ni-popup-overlay{position:absolute;inset:0;background:var(--ni-popup-overlay-bg,rgba(180,160,220,.18));backdrop-filter:var(--ni-popup-backdrop-filter,blur(2px));cursor:pointer;display:none}
+.ni-popup-panel{pointer-events:auto;transform-origin:center center;transform:scale(0.88);opacity:0;transition:transform .36s cubic-bezier(.34,1.25,.64,1),opacity .26s ease;filter:drop-shadow(0 8px 32px rgba(160,120,200,.28));width:320px;max-height:calc(100vh - 32px);display:none;flex-direction:column;border-radius:6px;overflow:visible;padding-bottom:24px}
+.ni-popup-panel.vis{transform:scale(1);opacity:1}
+.ni-rcp-body{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#dbeeff #fff8fc}
+.ni-rcp-body::-webkit-scrollbar{width:6px}
+.ni-rcp-body::-webkit-scrollbar-track{background:#fff8fc;border-left:1px dashed rgba(245,210,222,.5)}
+.ni-rcp-body::-webkit-scrollbar-thumb{background:linear-gradient(to bottom,#f8dbe6,#dbeeff);border-radius:6px;border:1px solid #fff8fc}
+.ni-rcp-body::-webkit-scrollbar-thumb:hover{background:linear-gradient(to bottom,#f2c7d8,#cfe2ff)}
+.ni-receipt{width:320px;background:#fffbfd;border-radius:6px 6px 0 0;box-shadow:0 0 0 1.5px #f0c4d4,4px 8px 28px rgba(200,100,130,.18);position:relative;overflow:visible}
+.ni-receipt-wings{position:absolute;top:-13px;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:10}
+.ni-wing-center{display:flex;align-items:center;opacity:0.8}
+.ni-rcp-top-edge{height:10px;background:radial-gradient(circle at 5px 0,#fce8f0 5px,#fffbfd 5px) repeat-x;background-size:10px 10px}
+.ni-rcp-bot-edge{height:10px;background:radial-gradient(circle at 5px 10px,#fce8f0 5px,#fffbfd 5px) repeat-x;background-size:10px 10px}
+.ni-sticker{position:absolute;bottom:10px;right:-18px;width:90px;height:22px;border-radius:3px;transform:rotate(-25deg);overflow:hidden;opacity:.75;background-color:#fff5f8;background-image:repeating-linear-gradient(0deg,transparent,transparent 5px,rgba(240,168,196,.4) 5px,rgba(240,168,196,.4) 6px),repeating-linear-gradient(90deg,transparent,transparent 5px,rgba(240,168,196,.4) 5px,rgba(240,168,196,.4) 6px);border:1px solid rgba(240,168,196,.3);pointer-events:none;z-index:20}
+.ni-rcp-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1.5px dashed #f5c6d8;background:linear-gradient(to bottom,#fff8fc,#fffbfd)}
+.ni-rcp-header-left{display:flex;align-items:center;gap:7px}
+.ni-rcp-cat{font-size:18px;line-height:1;animation:ni-wobble 3.5s ease-in-out infinite}
+@keyframes ni-wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.ni-rcp-title{font-size:13px;font-weight:600;color:#8b3050;letter-spacing:.1em}
+.ni-rcp-sub{font-size:8px;color:#d08099;letter-spacing:.08em;margin-top:1px}
+.ni-pop-stage-row{display:flex;align-items:center;gap:6px;padding:4px 16px;border-bottom:1.5px dashed #f5c6d8;cursor:pointer;transition:background .15s}
+.ni-pop-stage-row:hover{background:#fff5fa}
+.ni-stage-lbl{font-size:9px;color:#d080a0;flex-shrink:0}
+.ni-stage-val{font-size:10px;color:#6a2038;font-weight:500;flex:1}
+.ni-stage-drop{display:none;background:#fffafc;border-bottom:1.5px dashed #f5c6d8;padding:4px 0}
+.ni-stage-drop.vis{display:block}
+.ni-stage-opt{padding:6px 28px;font-size:10px;color:#8b4a5a;cursor:pointer;transition:background .12s;display:flex;align-items:center;gap:7px}
+.ni-stage-opt:hover{background:#fdeef4}
+.ni-stage-opt.active{color:#c05a72;font-weight:500}
+.ni-sdot{width:5px;height:5px;border-radius:50%;background:#f5c6d8;flex-shrink:0}
+.ni-stage-opt.active .ni-sdot{background:#e8748a;box-shadow:0 0 4px rgba(232,116,138,.5)}
+.ni-col-hd{display:flex;padding:5px 16px;font-size:9px;color:#d080a0;letter-spacing:.06em;border-bottom:1.5px solid #f5c6d8;background:linear-gradient(to right,#fff8fc,#f8f0ff,#fff8fc)}
+.ni-col-num{width:26px;flex-shrink:0}.ni-col-type{width:50px;flex-shrink:0}.ni-col-title{flex:1}.ni-col-status{width:32px;text-align:right;flex-shrink:0}
+.ni-node-list{height:200px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dbeeff #fff8fc}
+.ni-node-list::-webkit-scrollbar{width:6px}
+.ni-node-list::-webkit-scrollbar-track{background:#fff8fc;border-left:1px dashed rgba(245,210,222,.5)}
+.ni-node-list::-webkit-scrollbar-thumb{background:linear-gradient(to bottom,#f8dbe6,#dbeeff);border-radius:6px;border:1px solid #fff8fc}
+.ni-node-list::-webkit-scrollbar-thumb:hover{background:linear-gradient(to bottom,#f2c7d8,#cfe2ff)}
+.ni-node-group{position:relative;border-bottom:1px dashed rgba(245,198,216,.5)}
+.ni-node-group::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;border-radius:0 2px 2px 0;pointer-events:none;z-index:1}
+.ni-node-group.is-active-g::before{background:linear-gradient(180deg,#e8748a,#b8c8f5,#a8d8f0)}
+.ni-node-row{display:flex;align-items:flex-start;padding:8px 16px 2px;cursor:pointer;transition:background .15s}
+.ni-node-row:hover{background:#fff5fa}
+.ni-node-row.is-active{background:linear-gradient(to right,#fff0f5,#f8f0ff)}
+.ni-node-row.is-done .ni-nr-title{text-decoration:line-through;opacity:.38}
+.ni-node-row.is-done .ni-nr-num{opacity:.38}
+.ni-nr-num{width:26px;flex-shrink:0;font-size:9px;color:#b09098;padding-top:1px}
+.ni-nr-tag{width:38px;flex-shrink:0;font-size:8px;font-weight:500;padding:1px 2px;border-radius:8px;text-align:center;margin-top:1px;margin-right:4px}
+.ni-tag-main{background:#e8f0ff;color:#285faa;border:1px solid #c8d8f5}
+.ni-tag-sub{background:#ffe8f0;color:#c05a72;border:1px solid #f5c6d8}
+.ni-tag-pivot{background:#fff5e0;color:#8a5010;border:1px solid #f0d8a0}
+.ni-nr-title-blk{flex:1;min-width:0;padding-right:4px;display:flex;flex-direction:column;gap:4px}
+.ni-nr-title{font-size:10px;color:#5a2030;letter-spacing:.04em;line-height:1.35}
+.ni-nr-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ni-nr-meta-item{display:inline-flex;align-items:center;gap:2px;font-size:8px;color:#b08090;background:rgba(245,198,216,.2);border:1px solid rgba(245,198,216,.5);border-radius:6px;padding:1px 5px;line-height:1.4}
+.ni-nr-status{width:32px;text-align:right;flex-shrink:0;padding-top:1px}
+.ni-nr-chk{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(160,68,94,.3);background:#fff;font-size:8px;color:transparent;cursor:pointer;transition:all .18s;pointer-events:none}
+.ni-node-row.is-active .ni-nr-chk{pointer-events:auto}
+.ni-nr-chk.checked{background:linear-gradient(135deg,#fde8f0,#f5c6d8);border-color:#c05a72;color:#c05a72!important;text-shadow:none!important}
+.ni-node-desc{display:none;padding:4px 10px 6px;font-size:9px;color:#a06878;line-height:1.6;background:linear-gradient(to right,#fff5f8,#f8f0ff)}
+.ni-node-desc.vis{display:block}
+.ni-nd-body{color:#8a6070;font-size:9px;line-height:1.6;padding:1px 0 4px;border-bottom:1px dashed rgba(240,168,190,.4);margin-bottom:4px}
+.ni-nd-section{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}
+.ni-nd-event{display:flex;align-items:flex-start;gap:4px;font-size:9px;color:#9a7080;line-height:1.5}
+.ni-nd-event-num{flex-shrink:0;width:13px;height:13px;border-radius:50%;background:rgba(240,168,190,.35);color:#c07090;font-size:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;margin-top:1px}
+.ni-nd-foreshadow{display:inline-flex;align-items:center;gap:3px;font-size:8px;color:#9880b0;background:rgba(220,200,245,.25);border:1px solid rgba(200,170,235,.4);border-radius:6px;padding:1px 5px;margin:1px 2px 0 0}
+.ni-rcp-nav{display:flex;align-items:center;padding:5px 16px;border-top:1.5px dashed #f5c6d8;background:linear-gradient(to bottom,#fff8fc,#fef5fa)}
+.ni-pop-nav-btn{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff,#fde8f0);border:1.5px solid #f0a0b8;color:#c05a72;cursor:pointer;transition:all .15s;box-shadow:0 2px 4px rgba(200,80,110,.12)}
+.ni-pop-nav-btn:hover{background:linear-gradient(135deg,#fde8f0,#fdd0e0);transform:translateY(-1px)}
+.ni-pop-nav-btn.disabled{border-color:#f5c6d8;color:#f5c6d8;pointer-events:none}
+.ni-pop-nav-mid{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+.ni-pop-nav-prog{font-size:10px;color:#8b4a5a;letter-spacing:.04em;white-space:nowrap}
+.ni-pop-nav-prog strong{color:#6a2038;font-weight:600}
+.ni-act-btn{display:flex;align-items:center;gap:3px;padding:3px 10px;border-radius:20px;border:1.5px dashed #f0a0b8;background:linear-gradient(135deg,#fffbfd,#fff5fa);font-size:9px;color:#c05a72;cursor:pointer;transition:all .15s;white-space:nowrap}
+.ni-act-btn:hover{background:linear-gradient(135deg,#fde8f0,#fdd5e8);transform:translateY(-1px)}
+.ni-act-btn.loading{opacity:.6;pointer-events:none}
+.ni-act-btn.paused{background:linear-gradient(135deg,#e8f0ff,#dde8ff);border-color:#b0b8e8;color:#4858a0}
+.ni-infer-sec{display:none;border-top:1.5px dashed #f5c6d8}
+.ni-infer-sec.vis{display:block}
+.ni-infer-tog{display:flex;align-items:center;justify-content:space-between;padding:1px 16px;cursor:pointer;transition:background .15s}
+.ni-infer-tog:hover{background:#fff5fa}
+.ni-infer-lbl{font-size:9px;color:#d080a0;letter-spacing:.06em}
+.ni-infer-items{display:none;flex-direction:column}
+.ni-infer-items.vis{display:flex}
+.ni-infer-item{display:flex;align-items:flex-start;gap:9px;padding:5px 16px;border-bottom:1px dashed rgba(245,198,216,.35);cursor:pointer}
+.ni-infer-item:last-child{border-bottom:none}
+.ni-infer-idx{flex-shrink:0;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#d080a0;border:1.5px solid #f5c6d8;background:#fff8fc}
+.ni-infer-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ni-infer-tag{display:inline-flex;align-items:center;align-self:flex-start;font-size:8px;font-weight:500;padding:1px 7px;border-radius:10px}
+.ni-itag-canon{background:#e8f0ff;color:#285faa;border:1px solid #c8d8f5}
+.ni-itag-diverge{background:#fff8e0;color:#8a5010;border:1px solid #f0d8a0}
+.ni-itag-break{background:#ffe8f0;color:#c05a72;border:1px solid #f5c6d8}
+.ni-infer-title{font-size:10px;font-weight:500;color:#5a2030;margin-bottom:2px;line-height:1.4}
+.ni-infer-desc{font-size:9px;color:#a06878;line-height:1.7}
+.ni-rcp-footer{padding:10px 16px 3px;border-top:1.5px dashed #f5c6d8;background:linear-gradient(to bottom,#fff8fc,#fffbfd)}
+.ni-ft-row{display:flex;justify-content:space-between;font-size:10px;color:#a07888;margin-bottom:3px}
+.ni-barcode{display:flex;gap:1.5px;justify-content:center;align-items:flex-end;height:32px;margin:0 auto 3px}
+.ni-barcode span{display:inline-block;background:linear-gradient(to bottom,#f0a8be,#d4a0b4)}
+.ni-barcode-time{text-align:center;font-size:8px;color:#d0a0b0;letter-spacing:.10em;padding-top:3px}
+.ni-barcode-time{text-align:center;font-size:8px;color:#d0a0b0;letter-spacing:.10em;padding-top:3px}
+.ni-barcode-txt{text-align:center;font-size:8px;color:#d0a0b0;letter-spacing:.14em;padding-bottom:4px}
+.ni-arr-u{display:inline-block;width:7px;height:7px;border:2px solid currentColor;border-width:2px 2px 0 0;transform:rotate(-45deg);margin-top:3px;border-radius:1px}
+.ni-arr-d{display:inline-block;width:7px;height:7px;border:2px solid currentColor;border-width:2px 2px 0 0;transform:rotate(135deg);margin-top:-2px;border-radius:1px}
+.ni-arr-us{display:inline-block;width:5px;height:5px;border:1.5px solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(-45deg);margin-top:2px;border-radius:1px}
+.ni-arr-ds{display:inline-block;width:5px;height:5px;border:1.5px solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(135deg);margin-top:-1px;border-radius:1px}
+@keyframes ni-fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.ni-fade-in{animation:ni-fadeUp .3s ease both}
+</style>
+
+<div id="ni-fab-ring"></div>
+<div id="ni-fab" title="Lưu trữ xuyên thư">
+  <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M14 6.5C14 6.5 10 5.5 5.5 6.5C4.7 6.7 4.2 7.3 4.2 8.1L4.2 21.5C4.2 22.1 4.8 22.5 5.4 22.3C8.5 21.3 11.5 21.5 14 22.5Z" fill="rgba(255,255,255,0.88)"/>
+    <path d="M14 6.5C14 6.5 18 5.5 22.5 6.5C23.3 6.7 23.8 7.3 23.8 8.1L23.8 21.5C23.8 22.1 23.2 22.5 22.6 22.3C19.5 21.3 16.5 21.5 14 22.5Z" fill="rgba(255,255,255,0.72)"/>
+    <line x1="14" y1="6.5" x2="14" y2="22.5" stroke="rgba(255,255,255,0.65)" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="7" y1="11" x2="12.5" y2="10.5" stroke="rgba(180,140,220,0.45)" stroke-width="0.8" stroke-linecap="round"/>
+    <line x1="7" y1="14" x2="12.5" y2="13.5" stroke="rgba(180,140,220,0.45)" stroke-width="0.8" stroke-linecap="round"/>
+    <line x1="21" y1="11" x2="15.5" y2="10.5" stroke="rgba(180,140,220,0.38)" stroke-width="0.8" stroke-linecap="round"/>
+    <line x1="21" y1="14" x2="15.5" y2="13.5" stroke="rgba(180,140,220,0.38)" stroke-width="0.8" stroke-linecap="round"/>
+  </svg>
+</div>
+
+<div id="ni-popup-wrap">
+  <div id="ni-popup-overlay"></div>
+  <div class="ni-popup-panel" id="ni-popup-panel">
+    <div class="ni-receipt">
+      <div class="ni-receipt-wings"><span class="ni-wing-center"><svg xmlns="http://www.w3.org/2000/svg" width="180" height="30" viewBox="0 0 180 30"><defs><linearGradient id="ni-wg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f5a8c8"/><stop offset="50%" stop-color="#c8a8f5"/><stop offset="100%" stop-color="#90c4e8"/></linearGradient></defs><text x="90" y="22" text-anchor="middle" font-size="20" letter-spacing="2" stroke="white" stroke-width="6" stroke-linejoin="round" paint-order="stroke" fill="url(#ni-wg)" style="font-family:inherit">₊‧꒰ა ☆ ໒꒱ ‧₊</text></svg></span></div>
+      <div class="ni-rcp-top-edge"></div>
+      <div class="ni-rcp-header">
+        <div class="ni-rcp-header-left">
+          <div class="ni-rcp-cat">(◍•ᴗ•◍)</div>
+          <div>
+            <div class="ni-rcp-title">Phiếu lưu đài</div>
+            <div class="ni-rcp-sub" id="ni-rcp-sub">✨ Giai đoạn•Tiêu đề nút</div>
+          </div>
+        </div>
+      </div>
+      <div class="ni-rcp-body">
+        <div class="ni-pop-stage-row" id="ni-pop-stage-row">
+          <span class="ni-stage-lbl">Hàng hóa</span>
+          <span class="ni-stage-val" id="ni-pop-stage-val">—</span>
+          <span id="ni-pop-stage-arrow"></span>
+        </div>
+        <div class="ni-stage-drop" id="ni-pop-stage-drop"></div>
+        <div class="ni-col-hd">
+          <span class="ni-col-num">NO.</span>
+          <span class="ni-col-type">Danh mục</span>
+          <span class="ni-col-title">Nút</span>
+          <span class="ni-col-status">Trạng thái</span>
+        </div>
+        <div class="ni-node-list" id="ni-pop-node-list"></div>
+        <div class="ni-rcp-nav">
+          <div class="ni-pop-nav-btn disabled" id="ni-pop-btn-up"><span class="ni-arr-u"></span></div>
+          <div class="ni-pop-nav-mid">
+            <div class="ni-act-btn" id="ni-pop-btn-infer"><span id="ni-pop-infer-lbl">✦ Suy luận</span></div>
+            <div class="ni-pop-nav-prog" id="ni-pop-nav-prog"></div>
+            <div class="ni-act-btn" id="ni-pop-btn-pause"><span id="ni-pop-pause-txt">Tạm dừng</span></div>
+          </div>
+          <div class="ni-pop-nav-btn disabled" id="ni-pop-btn-down"><span class="ni-arr-d"></span></div>
+        </div>
+        <div class="ni-infer-sec" id="ni-pop-infer-sec">
+          <div class="ni-infer-tog" id="ni-pop-infer-tog">
+            <span class="ni-infer-lbl">✦ Tùy chọn hành động tiếp theo, nhấp để điền vào ô nhập liệu</span>
+            <span id="ni-pop-infer-chev"></span>
+          </div>
+          <div class="ni-infer-items" id="ni-pop-infer-items"></div>
+        </div>
+        <div class="ni-rcp-footer">
+          <div class="ni-ft-row"><span>Tổng phụ</span><span id="ni-pop-ft-done">0</span></div>
+          <div class="ni-ft-row"><span>Thanh toán trước</span><span id="ni-pop-ft-todo">0</span></div>
+        </div>
+      </div>
+      <div class="ni-barcode" id="ni-pop-barcode"></div>
+      <div class="ni-barcode-time" id="ni-pop-time"></div>
+      <div class="ni-barcode-txt">— Cảm ơn quý khách —</div>
+      <div class="ni-rcp-bot-edge"></div>
+      <div class="ni-sticker"></div>
+    </div>
+  </div>
+</div>
